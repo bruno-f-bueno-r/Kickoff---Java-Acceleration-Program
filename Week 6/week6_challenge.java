@@ -1,6 +1,30 @@
 import Week_6.Order;
 import Week_6.OrderNotFoundException;
 
+List<Order> read_orders() throws IOException {
+    // Read orders
+    List<Order> orders = new ArrayList<>();
+    try (BufferedReader br = new BufferedReader(new FileReader("src/Week_6/orders.csv"))) {
+        String line;
+        int i = 0;
+        while ((line = br.readLine()) != null) {
+            if(i != 0) {
+                List<String> values = Arrays.asList(line.split(","));
+                Order order = new Order(Integer.parseInt(values.getFirst()),
+                        values.get(1), values.get(6), Double.parseDouble(values.get(2)), Double.parseDouble(values.get(3)),
+                        Double.parseDouble(values.get(4)), values.get(12), values.get(9), values.get(18),
+                        values.get(14), Integer.parseInt(values.get(21)));
+                orders.add(order);
+            }
+            i++;
+        }
+        return orders;
+    }
+    catch (IOException e) {
+        throw new IOException(e);
+    }
+}
+
 void print_info(Order result) {
     IO.println("- Priority: " + result.getPriority());
     IO.println("- Customer Name: " + result.getCustomerName());
@@ -28,7 +52,7 @@ void search_ID(List<Order> orders) throws OrderNotFoundException {
     }
 }
 
-void search_term(List<Order> orders, List<Order> result, String error_msg, String result_msg) throws OrderNotFoundException {
+void search_term(List<Order> result, String error_msg, String result_msg) throws OrderNotFoundException {
     if(result.isEmpty()) throw new OrderNotFoundException(error_msg);  // Checked Exception
     else {
         IO.println("\n");
@@ -40,27 +64,7 @@ void search_term(List<Order> orders, List<Order> result, String error_msg, Strin
 }
 
 void main() throws IOException, OrderNotFoundException {
-    // Read orders
-    List<Order> orders = new ArrayList<>();
-    try (BufferedReader br = new BufferedReader(new FileReader("src/Week_6/orders.csv"))) {
-        String line;
-        int i = 0;
-        while ((line = br.readLine()) != null) {
-            if(i != 0) {
-                List<String> values = Arrays.asList(line.split(","));
-                Order order = new Order(Integer.parseInt(values.getFirst()),
-                        values.get(1), values.get(6), Double.parseDouble(values.get(2)), Double.parseDouble(values.get(3)),
-                        Double.parseDouble(values.get(4)), values.get(12), values.get(9), values.get(18),
-                        values.get(14), Integer.parseInt(values.get(21)));
-                orders.add(order);
-            }
-            i++;
-        }
-    }
-    catch (IOException e) {
-        throw new IOException(e);
-    }
-
+    List<Order> orders = read_orders();
     int option;
     do {
         IO.println("-------- Order System --------");
@@ -81,26 +85,26 @@ void main() throws IOException, OrderNotFoundException {
             // Search by customer
             case 2:
                 search_term = IO.readln("Enter the customer's name to search their orders: ").toLowerCase(Locale.ROOT);
-                result = orders.stream().filter(order -> order.getCustomerName().toLowerCase(Locale.ROOT).equals(search_term)).toList();
-                search_term(orders, result, "Orders belonging to " + search_term.toUpperCase(Locale.ROOT) + " don't appear on the database", "Orders belonging to " + search_term.toUpperCase(Locale.ROOT) + " are the following:");
+                result = orders.stream().filter(order -> order.getCustomerName().toLowerCase(Locale.ROOT).contains(search_term)).toList();
+                search_term(result, "Orders belonging to " + search_term.toUpperCase(Locale.ROOT) + " don't appear on the database", "Orders belonging to " + search_term.toUpperCase(Locale.ROOT) + " are the following:");
                 break;
             // Search by priority
             case 3:
                 search_term = IO.readln("Enter the priority to search their orders: ").toLowerCase(Locale.ROOT);
-                result = orders.stream().filter(order -> order.getPriority().toLowerCase(Locale.ROOT).equals(search_term)).toList();
-                search_term(orders, result, "Orders of " + search_term.toUpperCase(Locale.ROOT) + " priority don't appear on the database", search_term.toUpperCase(Locale.ROOT) + " priority orders are the following:");
+                result = orders.stream().filter(order -> order.getPriority().toLowerCase(Locale.ROOT).contains(search_term)).toList();
+                search_term(result, "Orders of " + search_term.toUpperCase(Locale.ROOT) + " priority don't appear on the database", search_term.toUpperCase(Locale.ROOT) + " priority orders are the following:");
                 break;
             // Search by product category
             case 4:
                 search_term = IO.readln("Enter the product category to search their orders: ").toLowerCase(Locale.ROOT);
-                result = orders.stream().filter(order -> order.getProductCategory().toLowerCase(Locale.ROOT).equals(search_term)).toList();
-                search_term(orders, result, "Orders with products of category " + search_term.toUpperCase(Locale.ROOT) + " don't appear on the database", "Orders with products of category " + search_term.toUpperCase(Locale.ROOT) + " are the following:");
+                result = orders.stream().filter(order -> order.getProductCategory().toLowerCase(Locale.ROOT).contains(search_term)).toList();
+                search_term(result, "Orders with products of category " + search_term.toUpperCase(Locale.ROOT) + " don't appear on the database", "Orders with products of category " + search_term.toUpperCase(Locale.ROOT) + " are the following:");
                 break;
             // Search by country
             case 5:
                 search_term = IO.readln("Enter the country to search their orders: ").toLowerCase(Locale.ROOT);
-                result = orders.stream().filter(order -> order.getCountry().toLowerCase(Locale.ROOT).equals(search_term)).toList();
-                search_term(orders, result, "Orders from " + search_term.toUpperCase(Locale.ROOT) + " don't appear on the database", "Orders from " + search_term.toUpperCase(Locale.ROOT) + " are the following:");
+                result = orders.stream().filter(order -> order.getCountry().toLowerCase(Locale.ROOT).contains(search_term)).toList();
+                search_term(result, "Orders from " + search_term.toUpperCase(Locale.ROOT) + " don't appear on the database", "Orders from " + search_term.toUpperCase(Locale.ROOT) + " are the following:");
                 break;
             // Exit
             case 6:
